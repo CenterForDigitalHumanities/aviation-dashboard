@@ -109,8 +109,9 @@ Cold temperatures affect engine starting, oil viscosity, battery performance, an
 
 ### Cold Temperature Thresholds
 
-| Temperature (°F) | Restriction Level | Effect |
+| Condition (°F) | Restriction Level | Effect |
 |------------------|-------------------|--------|
+| Wind chill ≤ 32 | Cold exposure | Coats, hats, and gloves required in flight kits |
 | > 32 | None | Normal operations |
 | < 32 | Caution | Avoid extended power-off operations |
 | ≤ 23 | Limited Operations | Preheat or recent flight required |
@@ -196,6 +197,52 @@ if (tempF <= 5) {
 - Minimize time with engine at idle
 - Be prepared for carburetor ice
 - Maintain engine temperature awareness
+
+---
+
+## Wind Chill Restriction
+
+The wind chill advisory is displayed with the temperature restrictions, immediately above the
+preheat line, so the cold-weather rows read in descending order of threshold. Like every other
+temperature on the dashboard, it is shown in **Fahrenheit**.
+
+### Wind Chill Calculation
+
+Uses the NWS/Environment Canada 2001 wind chill temperature index:
+
+```javascript
+// tempF: air temperature in °F, windKt: wind speed in knots (gusts preferred)
+function calculateWindChill(tempF, windKt) {
+    if (tempF > 50) return null;            // index is undefined above 50°F
+    const windMph = windKt / 0.868976;
+    if (windMph <= 3) return tempF;         // no chilling effect below 3 mph
+    const v = Math.pow(windMph, 0.16);
+    return 35.74 + (0.6215 * tempF) - (35.75 * v) + (0.4275 * tempF * v);
+}
+```
+
+**Source**: National Weather Service wind chill temperature index (2001 model)
+
+### Wind Chill Threshold
+
+| Wind Chill (°F) | Effect |
+|-----------------|--------|
+| > 32 | Normal operations |
+| ≤ 32 | "Coats, hats, and gloves required in flight kits" |
+
+#### Wind Chill ≤ 32°F: Coats, Hats, and Gloves Required
+
+**Threshold**: Wind chill ≤ 32°F  
+**Effect**: Advisory only — does not change the flight category  
+**Display**: "Coats, hats, and gloves required (wind chill XX°F)"
+
+**Rationale**:
+- Exposed skin cools quickly during preflight and in-flight with the windows or doors open
+- Pilots spend extended time outside the aircraft during preflight in cold, windy conditions
+- Ensures cold-weather gear is in the flight kit before departure rather than on the ground
+
+**Note**: This is an advisory row, not a flight restriction. It appears above the
+"Temperature ≤ 23°F" preheat row on the dashboard and mobile restriction lists.
 
 ---
 

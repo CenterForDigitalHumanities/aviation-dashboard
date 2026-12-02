@@ -87,6 +87,7 @@ Quick navigation to all documentation files with overview of the concentric rest
 - Heat index calculation (Rothfusz regression)
 - Heat index thresholds: 95°F, 100°F, 105°F
 - Cold temperature thresholds: 32°F, 23°F, 14°F, 5°F
+- Wind chill (NWS 2001 index): advisory at ≤ 32°F
 - Relative humidity calculation
 - Diamond aircraft specific restrictions
 - Preheat requirements
@@ -102,6 +103,7 @@ Quick navigation to all documentation files with overview of the concentric rest
 **Threshold Tables - Cold**:
 | Temperature | Effect |
 |-------------|--------|
+| Wind chill ≤ 32°F | Coats, hats, and gloves required in flight kits |
 | > 32°F | Normal operations |
 | < 32°F | Avoid extended power-off ops |
 | ≤ 23°F | Preheat or recent flight required |
