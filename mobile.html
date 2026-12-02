@@ -578,6 +578,8 @@
             getEffectiveWeatherData,
             formatUpdateTime,
             calculateHeatIndex,
+            calculateWindChill,
+            WIND_CHILL_COAT_THRESHOLD_F,
             getEffectiveWindSpeed,
             calculateCrosswind,
             isCeilingRestricted,
@@ -914,6 +916,7 @@
             const tempF = d.temperatureC != null ? d.temperatureC * 9 / 5 + 32 : null
             const humidity = calcHumidity(d.temperatureC, d.dewPointC)
             const hi = (tempF != null && humidity != null && tempF >= 80) ? calculateHeatIndex(tempF, humidity) : (tempF ?? 70)
+            const wc = calculateWindChill(tempF, ew)
 
             const row = (label, restricted) => `
                 <div class="restriction-row">
@@ -948,6 +951,7 @@
                     ${row('Heat index ≥ 105°F — all flights restricted', hi >= 105)}
                     ${row('Heat index ≥ 100°F — Diamond Dual/Piper solo restricted', hi >= 100)}
                     ${row('Heat index ≥ 95°F — Diamond solo restricted', hi >= 95)}
+                    ${row(`Wind chill ≤ ${WIND_CHILL_COAT_THRESHOLD_F}°F — coats, hats, gloves in flight kits${wc != null ? ` (${wc.toFixed(0)}°F)` : ''}`, wc != null && wc <= WIND_CHILL_COAT_THRESHOLD_F)}
                     ${row('Temperature ≤ 23°F — preheat required', tempF != null && tempF <= 23)}
                     ${row('Temperature ≤ 14°F — no solos or cross-countries', tempF != null && tempF <= 14)}
                     ${row('Temperature ≤ 5°F — all flights restricted', tempF != null && tempF <= 5)}

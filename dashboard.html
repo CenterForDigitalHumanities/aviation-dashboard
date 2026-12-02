@@ -662,6 +662,10 @@
                             <td id="hi95Status"></td>
                         </tr>
                         <tr>
+                            <td>Wind chill ≤ 32°F: "Coats, hats, and gloves required in flight kits"</td>
+                            <td id="windChillStatus"></td>
+                        </tr>
+                        <tr>
                             <td>Temperature ≤ 23°F: "All aircraft must be pre-heated"</td>
                             <td id="temp23Status"></td>
                         </tr>
@@ -783,6 +787,8 @@
             formatUpdateTime,
             calculateHeatIndex,
             calculateHumidity,
+            calculateWindChill,
+            WIND_CHILL_COAT_THRESHOLD_F,
             getEffectiveWindSpeed,
             calculateCrosswind,
             isCeilingRestricted,
@@ -1224,6 +1230,12 @@
                     setStatus('hi100Status', false, 'OK');
                     setStatus('hi95Status', false, 'OK');
                 }
+
+                const windKt = getEffectiveWindSpeed(data.windSpeed, data.windGust);
+                const windChill = calculateWindChill(tempF, windKt);
+                setStatus('windChillStatus',
+                    windChill !== null && windChill <= WIND_CHILL_COAT_THRESHOLD_F,
+                    `Coats, hats, and gloves required (wind chill ${windChill?.toFixed(0)}°F)`);
 
                 setStatus('temp23Status', tempF <= 23, 'All aircraft must be pre-heated');
                 setStatus('temp14Status', tempF <= 14, 'No solos or cross-countries');

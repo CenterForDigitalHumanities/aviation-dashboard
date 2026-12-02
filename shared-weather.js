@@ -184,6 +184,28 @@ export function calculateHeatIndex(tempF, rh) {
     return HI;
 }
 
+/** Wind chill at or below which coats, hats, and gloves are required in flight kits (°F) */
+export const WIND_CHILL_COAT_THRESHOLD_F = 32;
+
+/**
+ * Calculate wind chill using the NWS (2001) wind chill temperature index.
+ * Air temperature is reported in °F; METAR wind speeds are in knots.
+ * @param {number} tempF - Air temperature in Fahrenheit
+ * @param {number|null|undefined} windKt - Wind speed in knots (gust-adjusted preferred)
+ * @returns {number|null} Wind chill in Fahrenheit, or null when wind chill is not defined
+ *                        (air temperature above 50°F)
+ */
+export function calculateWindChill(tempF, windKt) {
+    if (tempF === null || tempF === undefined) return null;
+    // The NWS index is only defined for temps at or below 50°F.
+    if (tempF > 50) return null;
+    const windMph = toMPH(windKt ?? 0);
+    // Below 3 mph the wind has no chilling effect, so the index equals the temperature.
+    if (windMph <= 3) return tempF;
+    const v = Math.pow(windMph, 0.16);
+    return 35.74 + (0.6215 * tempF) - (35.75 * v) + (0.4275 * tempF * v);
+}
+
 /**
  * Convert Celsius to Fahrenheit
  * @param {number} celsius - Temperature in Celsius
